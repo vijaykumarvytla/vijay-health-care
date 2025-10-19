@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+
+# Logs
+log/*
+tmp/*
+*.log
+
+# Database
+*.sqlite3
+*.sqlite3-journal
+db/*.sqlite3
+db/*.sqlite3-*
+
+# Storage
+storage/*
+!/storage/.keep
+
+# Dependencies
+vendor/bundle
+
+# Environment
+.env
+.env.*
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Test
+test/
+spec/
+coverage/
+
+# Documentation
+README.md
+CHANGELOG.md

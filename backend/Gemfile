@@ -1,0 +1,39 @@
+source 'https://rubygems.org'
+
+ruby '~> 3.2.0'
+
+gem 'rails', '~> 7.1.0'
+gem 'sqlite3', '~> 1.4'
+gem 'puma', '~> 6.0'
+gem 'bootsnap', require: false
+
+# GraphQL
+gem 'graphql', '~> 2.1'
+gem 'graphiql-rails'
+
+# Authentication & Authorization
+gem 'devise', '~> 4.9'
+gem 'doorkeeper', '~> 5.6' # OAuth2
+gem 'pundit', '~> 2.3' # Authorization
+gem 'jwt', '~> 2.7'
+
+# CORS
+gem 'rack-cors'
+
+# JSON API
+gem 'jsonapi-serializer'
+
+# Background jobs
+gem 'sidekiq', '~> 7.0'
+
+group :development, :test do
+  gem 'rspec-rails', '~> 6.0'
+  gem 'factory_bot_rails', '~> 6.2'
+  gem 'faker', '~> 3.2'
+  gem 'pry-rails'
+end
+
+group :development do
+  gem 'annotate'
+  gem 'bullet'
+end

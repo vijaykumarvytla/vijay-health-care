@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database (Production)
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-healthcareapp}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Database password required}
+      POSTGRES_DB: ${DB_NAME:-healthcare_production}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-healthcareapp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - healthcare-network
+
+  # Rails Backend API (Production)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: always
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgresql://${DB_USER:-healthcareapp}:${DB_PASSWORD}@db:5432/${DB_NAME:-healthcare_production}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Secret key base required}
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:?Rails master key required}
+      RAILS_LOG_TO_STDOUT: "true"
+      RAILS_SERVE_STATIC_FILES: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - rails_storage:/app/storage
+    networks:
+      - healthcare-network
+    command: >
+      sh -c "
+        bundle exec rake db:create db:migrate &&
+        bundle exec puma -C config/puma.rb
+      "
+
+  # React Frontend (Production)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_GRAPHQL_ENDPOINT: ${VITE_GRAPHQL_ENDPOINT:-http://localhost:3000/graphql}
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      - backend
+    networks:
+      - healthcare-network
+
+volumes:
+  postgres_data:
+    driver: local
+  rails_storage:
+    driver: local
+
+networks:
+  healthcare-network:
+    driver: bridge
